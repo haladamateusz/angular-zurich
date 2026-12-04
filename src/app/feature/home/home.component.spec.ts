@@ -27,7 +27,7 @@ const ORGANIZERS: Person[] = [];
 const FORMER_ORGANIZERS: Person[] = [];
 
 describe('HomeComponent', () => {
-  it('reveals past events only after the hero intro completion event', async () => {
+  it('reveals past events when the sponsors start animating', async () => {
     const transferState = new TransferState();
     transferState.set(HOME_STATE_KEYS.upcomingPublicEvent, UPCOMING_EVENT);
     transferState.set(HOME_STATE_KEYS.sponsors, SPONSORS);
@@ -65,9 +65,9 @@ describe('HomeComponent', () => {
     expect(pastEvents?.getAttribute('aria-hidden')).toBe('true');
     expect(pastEvents?.hasAttribute('inert')).toBe(true);
 
-    const completionEvent = new Event('animationend');
-    Object.defineProperty(completionEvent, 'animationName', { value: 'event-preview-enter' });
-    root.querySelector<HTMLElement>('.event-preview')?.dispatchEvent(completionEvent);
+    const startEvent = new Event('animationstart');
+    Object.defineProperty(startEvent, 'animationName', { value: 'hero-intro-reveal' });
+    root.querySelector<HTMLElement>('.sponsors')?.dispatchEvent(startEvent);
     await fixture.whenStable();
 
     expect(pastEvents?.hasAttribute('aria-hidden')).toBe(false);

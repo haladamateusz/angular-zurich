@@ -1,4 +1,6 @@
 :host {
+  --home-intro-stagger: 100ms;
+
   display: block;
 }
 

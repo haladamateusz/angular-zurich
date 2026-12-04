@@ -88,25 +88,17 @@
 
 .past-events--reveal .past-event-card.viewport-reveal--active {
   animation: past-event-card-reveal 650ms var(--ease-emphasized) both;
+  animation-delay: calc(2 * var(--home-intro-stagger, 0ms));
 }
 
-@media (min-width: 768px) {
-  .past-events--reveal .past-events__header {
-    opacity: 0;
-    transform: translateY(1rem);
-    animation: past-events-heading-reveal var(--duration-slow) var(--ease-emphasized) both;
-  }
+.past-events--reveal .past-events__header {
+  animation: past-events-heading-reveal var(--duration-slow) var(--ease-emphasized) both;
+  animation-delay: var(--home-intro-stagger, 0ms);
+}
 
+@media (min-width: 34rem) {
   .past-events--reveal .past-event-card.viewport-reveal--active {
-    animation-delay: 0ms;
-  }
-
-  .past-events--reveal .past-event-card:nth-child(2).viewport-reveal--active {
-    animation-delay: 100ms;
-  }
-
-  .past-events--reveal .past-event-card:nth-child(3).viewport-reveal--active {
-    animation-delay: 200ms;
+    animation-delay: calc((2 + var(--past-event-index)) * var(--home-intro-stagger, 0ms));
   }
 }
 
@@ -360,6 +352,11 @@
 }
 
 @keyframes past-events-heading-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
   to {
     opacity: 1;
     transform: translateY(0);

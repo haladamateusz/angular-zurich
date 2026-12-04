@@ -16,10 +16,8 @@ import { Event } from '../../../../core/models/event.interface';
 import { Sponsor } from '../../../../core/models/sponsor.interface';
 import { EventDateFormatPipe } from '../../../../ui/date-format/event-date-format.pipe';
 
-const EVENT_PREVIEW_ENTER_ANIMATION = 'event-preview-enter';
-const SOLO_HERO_ENTER_ANIMATION = 'hero-intro-reveal';
-// Reveal past events as the headline settles, overlapping the remaining hero entrances.
-const HERO_INTRO_REVEAL_DELAY_MS = 800;
+const SPONSORS_REVEAL_ANIMATION = 'hero-intro-reveal';
+const SPONSORS_REVEAL_FALLBACK_MS = 800;
 
 @Component({
   selector: 'app-hero',
@@ -34,14 +32,14 @@ export class HeroComponent {
   readonly eventLoading = input(false);
   readonly event = input<Event | null>(null);
   readonly retrySponsors = output<void>();
-  readonly introCompleted = output<void>();
+  readonly sponsorsRevealStarted = output<void>();
 
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly view = this.document.defaultView;
   private readonly hasRendered = signal(false);
-  private introHasCompleted = false;
-  private introCompletionFallback: number | null = null;
+  private hasStartedSponsorsReveal = false;
+  private sponsorsRevealFallback: number | null = null;
   protected readonly animateHeroIntro = computed(() => this.hasRendered() && !this.eventLoading());
   protected readonly animateEventContent = computed(
     () => this.animateHeroIntro() && !!this.event(),
@@ -76,37 +74,30 @@ export class HeroComponent {
 
     effect(() => {
       if (!this.animateHeroIntro()) {
-        this.cancelIntroCompletionFallback();
+        this.cancelSponsorsRevealFallback();
         return;
       }
 
       if (this.prefersReducedMotion()) {
-        this.markIntroCompleted();
+        this.startSponsorsReveal();
         return;
       }
 
-      this.scheduleIntroCompletionFallback();
+      this.scheduleSponsorsRevealFallback();
     });
-    this.destroyRef.onDestroy(() => this.cancelIntroCompletionFallback());
+    this.destroyRef.onDestroy(() => this.cancelSponsorsRevealFallback());
   }
 
-  protected completeIntro(event: AnimationEvent): void {
+  protected onSponsorsAnimationStart(event: AnimationEvent): void {
+    // Angular prefixes component-scoped keyframe names.
     if (
       event.target !== event.currentTarget ||
-      event.animationName !== EVENT_PREVIEW_ENTER_ANIMATION
+      !event.animationName.endsWith(SPONSORS_REVEAL_ANIMATION)
     ) {
       return;
     }
 
-    this.markIntroCompleted();
-  }
-
-  protected completeSoloIntro(event: AnimationEvent): void {
-    if (event.target !== event.currentTarget || event.animationName !== SOLO_HERO_ENTER_ANIMATION) {
-      return;
-    }
-
-    this.markIntroCompleted();
+    this.startSponsorsReveal();
   }
 
   private prefersReducedMotion(): boolean {
@@ -115,33 +106,33 @@ export class HeroComponent {
     );
   }
 
-  private markIntroCompleted(): void {
-    if (!this.animateHeroIntro() || this.introHasCompleted) {
+  private startSponsorsReveal(): void {
+    if (!this.animateHeroIntro() || this.hasStartedSponsorsReveal) {
       return;
     }
 
-    this.introHasCompleted = true;
-    this.cancelIntroCompletionFallback();
-    this.introCompleted.emit();
+    this.hasStartedSponsorsReveal = true;
+    this.cancelSponsorsRevealFallback();
+    this.sponsorsRevealStarted.emit();
   }
 
-  private scheduleIntroCompletionFallback(): void {
-    if (!this.view || this.introCompletionFallback !== null) {
+  private scheduleSponsorsRevealFallback(): void {
+    if (!this.view || this.hasStartedSponsorsReveal || this.sponsorsRevealFallback !== null) {
       return;
     }
 
-    this.introCompletionFallback = this.view.setTimeout(() => {
-      this.introCompletionFallback = null;
-      this.markIntroCompleted();
-    }, HERO_INTRO_REVEAL_DELAY_MS);
+    this.sponsorsRevealFallback = this.view.setTimeout(() => {
+      this.sponsorsRevealFallback = null;
+      this.startSponsorsReveal();
+    }, SPONSORS_REVEAL_FALLBACK_MS);
   }
 
-  private cancelIntroCompletionFallback(): void {
-    if (this.introCompletionFallback === null || !this.view) {
+  private cancelSponsorsRevealFallback(): void {
+    if (this.sponsorsRevealFallback === null || !this.view) {
       return;
     }
 
-    this.view.clearTimeout(this.introCompletionFallback);
-    this.introCompletionFallback = null;
+    this.view.clearTimeout(this.sponsorsRevealFallback);
+    this.sponsorsRevealFallback = null;
   }
 }

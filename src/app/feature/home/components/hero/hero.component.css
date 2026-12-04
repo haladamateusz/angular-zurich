@@ -4,16 +4,9 @@
 }
 
 .hero {
-  --_hero-enter-delay: 0ms;
+  --_hero-intro-stagger: var(--home-intro-stagger, 100ms);
   --_hero-enter-duration: 600ms;
-  --_hero-enter-stagger: 200ms;
-  --_hero-title-word-stagger: 100ms;
-  --_hero-event-enter-delay: 300ms;
   --_hero-event-enter-duration: 840ms;
-  --_hero-sponsors-delay: 560ms;
-  --_hero-description-delay: 420ms;
-  --_hero-solo-description-delay: var(--_hero-description-delay);
-  --_hero-solo-sponsors-delay: var(--_hero-sponsors-delay);
 
   position: relative;
   width: 100%;
@@ -126,7 +119,6 @@
 .hero-copy--enter {
   opacity: 0;
   animation: hero-copy-enter var(--_hero-enter-duration) var(--ease-emphasized) both;
-  animation-delay: var(--_hero-enter-delay);
 }
 
 @keyframes hero-copy-enter {
@@ -158,7 +150,7 @@
 }
 
 .hero-title__segment {
-  --_hero-title-segment-delay: var(--_hero-enter-delay);
+  --_hero-title-segment-delay: 0ms;
 
   display: block;
   overflow: visible;
@@ -184,11 +176,11 @@
 }
 
 .hero-title__line--words .hero-title__segment:nth-child(2) {
-  --_hero-title-segment-delay: calc(var(--_hero-enter-delay) + var(--_hero-title-word-stagger));
+  --_hero-title-segment-delay: var(--_hero-intro-stagger);
 }
 
 .hero-title__line:nth-child(2) .hero-title__segment {
-  --_hero-title-segment-delay: calc(var(--_hero-enter-delay) + var(--_hero-enter-stagger));
+  --_hero-title-segment-delay: calc(2 * var(--_hero-intro-stagger));
 }
 
 @keyframes hero-title-line-reveal {
@@ -220,15 +212,15 @@
 }
 
 .hero-description--enter {
-  animation-delay: var(--_hero-description-delay);
+  animation-delay: calc(4 * var(--_hero-intro-stagger));
 }
 
 .sponsors--enter {
-  animation-delay: var(--_hero-sponsors-delay);
+  animation-delay: calc(5 * var(--_hero-intro-stagger));
 }
 
 .hero-content--solo .sponsors--enter {
-  animation-delay: var(--_hero-solo-sponsors-delay);
+  animation-delay: calc(4 * var(--_hero-intro-stagger));
 }
 
 @keyframes hero-intro-reveal {
@@ -243,7 +235,7 @@
 }
 
 .hero-copy--solo .hero-description--enter {
-  animation-delay: var(--_hero-solo-description-delay);
+  animation-delay: calc(3 * var(--_hero-intro-stagger));
 }
 
 .hero-copy--solo .hero-title {
@@ -372,7 +364,7 @@
 
 .event-preview--enter {
   animation: event-preview-enter var(--_hero-event-enter-duration) var(--ease-emphasized) both;
-  animation-delay: var(--_hero-event-enter-delay);
+  animation-delay: calc(3 * var(--_hero-intro-stagger));
 }
 
 @keyframes event-preview-enter {

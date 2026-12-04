@@ -48,7 +48,7 @@ const EMPTY_SPONSORS: Sponsor[] = [];
 export class HomeComponent {
   private readonly supabaseService = inject(SupabaseService);
   private readonly homeTransferState = inject(HomeTransferStateService);
-  private readonly hasHeroIntroCompleted = signal(false);
+  private readonly hasSponsorsRevealStarted = signal(false);
 
   protected readonly upcomingPublicEvent = resource<Event, void>({
     defaultValue: EMPTY_EVENT,
@@ -104,11 +104,11 @@ export class HomeComponent {
   });
 
   protected readonly shouldRevealPastEvents = computed(
-    () => this.hasHeroIntroCompleted() || !!this.upcomingPublicEvent.error(),
+    () => this.hasSponsorsRevealStarted() || !!this.upcomingPublicEvent.error(),
   );
 
-  protected onHeroIntroCompleted(): void {
-    this.hasHeroIntroCompleted.set(true);
+  protected onSponsorsRevealStarted(): void {
+    this.hasSponsorsRevealStarted.set(true);
   }
 
   protected retryUpcomingEvent(): void {

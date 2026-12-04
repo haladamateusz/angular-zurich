@@ -21,6 +21,7 @@
           <article
             class="past-event-card"
             [appViewportReveal]="'desktop-immediate'"
+            [style.--past-event-index]="$index"
             [style.animation-delay.ms]="fromArchive() ? $index * 100 : null"
           >
             <a

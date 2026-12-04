@@ -123,7 +123,7 @@ describe('PastEventsComponent', () => {
     expect(section?.hasAttribute('inert')).toBe(true);
   });
 
-  it('reveals the section after the hero intro completes', async () => {
+  it('reveals the section when the reveal input is enabled', async () => {
     fixture.componentRef.setInput('revealAfterHero', true);
     await fixture.whenStable();
 

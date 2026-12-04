@@ -68,38 +68,29 @@ describe('HeroComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('emits when the event preview animation finishes', () => {
-    const introCompleted = vi.fn();
-    component.introCompleted.subscribe(introCompleted);
-
-    const root = fixture.nativeElement as HTMLElement;
-    const completionEvent = new Event('animationend', { bubbles: true });
-    Object.defineProperty(completionEvent, 'animationName', { value: 'event-preview-enter' });
-
-    root.querySelector<HTMLElement>('.event-preview__header')?.dispatchEvent(completionEvent);
-
-    expect(introCompleted).not.toHaveBeenCalled();
-
-    root.querySelector<HTMLElement>('.event-preview')?.dispatchEvent(completionEvent);
-
-    expect(introCompleted).toHaveBeenCalledOnce();
-  });
-
-  it('emits when the solo hero animation finishes', async () => {
-    fixture.componentRef.setInput('event', null);
+  it.each([
+    { label: 'with an upcoming event', event: TEST_EVENT },
+    { label: 'without an upcoming event', event: null },
+  ])('emits once at the start of the sponsors animation ($label)', async ({ event }) => {
+    fixture.componentRef.setInput('event', event);
     await fixture.whenStable();
 
-    const introCompleted = vi.fn();
-    component.introCompleted.subscribe(introCompleted);
+    const sponsorsRevealStarted = vi.fn();
+    component.sponsorsRevealStarted.subscribe(sponsorsRevealStarted);
 
-    const completionEvent = new Event('animationend');
-    Object.defineProperty(completionEvent, 'animationName', { value: 'hero-intro-reveal' });
+    const root = fixture.nativeElement as HTMLElement;
+    const startEvent = new Event('animationstart', { bubbles: true });
+    Object.defineProperty(startEvent, 'animationName', {
+      value: '_ngcontent-test_hero-intro-reveal',
+    });
 
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLElement>('.sponsors')
-      ?.dispatchEvent(completionEvent);
+    root.querySelector<HTMLElement>('.sponsors__marquee')!.dispatchEvent(startEvent);
+    expect(sponsorsRevealStarted).not.toHaveBeenCalled();
 
-    expect(introCompleted).toHaveBeenCalledOnce();
+    const sponsors = root.querySelector<HTMLElement>('.sponsors')!;
+    sponsors.dispatchEvent(startEvent);
+    sponsors.dispatchEvent(startEvent);
+    expect(sponsorsRevealStarted).toHaveBeenCalledOnce();
   });
 
   it('associates the event preview with its visible heading', () => {
@@ -208,8 +199,8 @@ describe('HeroComponent', () => {
     fixture = TestBed.createComponent(HeroComponent);
     fixture.componentRef.setInput('sponsors', TEST_SPONSORS);
     fixture.componentRef.setInput('eventLoading', true);
-    const introCompleted = vi.fn();
-    fixture.componentInstance.introCompleted.subscribe(introCompleted);
+    const sponsorsRevealStarted = vi.fn();
+    fixture.componentInstance.sponsorsRevealStarted.subscribe(sponsorsRevealStarted);
     await fixture.whenStable();
 
     // A slow response must not let the intro fallback reveal subsequent sections.
@@ -217,7 +208,7 @@ describe('HeroComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.hero-content--pre-enter')).not.toBeNull();
     expect(root.querySelector('.hero-copy--enter')).toBeNull();
-    expect(introCompleted).not.toHaveBeenCalled();
+    expect(sponsorsRevealStarted).not.toHaveBeenCalled();
 
     fixture.componentRef.setInput('event', event);
     fixture.componentRef.setInput('eventLoading', false);
@@ -227,13 +218,13 @@ describe('HeroComponent', () => {
     expect(root.querySelector('.hero-copy--enter')).not.toBeNull();
     expect(root.querySelector('.hero-content--solo') !== null).toBe(event === null);
     expect(root.querySelector('.event-preview--enter') !== null).toBe(event !== null);
-    expect(introCompleted).not.toHaveBeenCalled();
+    expect(sponsorsRevealStarted).not.toHaveBeenCalled();
 
     await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(introCompleted).not.toHaveBeenCalled();
+    expect(sponsorsRevealStarted).not.toHaveBeenCalled();
 
     await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(introCompleted).toHaveBeenCalledOnce();
+    expect(sponsorsRevealStarted).toHaveBeenCalledOnce();
   });
 
   it('labels the program as a preview when talks are truncated', async () => {
