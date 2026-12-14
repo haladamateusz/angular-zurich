@@ -1,0 +1,24 @@
+
+yt-dlp -f "bv*+ba/b" --merge-output-format mkv --embed-metadata --embed-thumbnail --no-playlist \
+"https://www.youtube.com/watch?v=3Z5B40rlxEA" \
+"https://www.youtube.com/watch?v=i11rE-y_3cI" \
+"https://www.youtube.com/watch?v=m3m3rk1Ppbk" \
+"https://www.youtube.com/watch?v=57JM3D9Zhuo" \
+"https://www.youtube.com/watch?v=raGaz8rB70k" \
+"https://www.youtube.com/watch?v=SE37o_RlE28" \
+"https://www.youtube.com/watch?v=eVW7AOWiCG0" \
+"https://www.youtube.com/watch?v=TG6DqHD-Gjk" \
+"https://www.youtube.com/watch?v=6C1gRqf1mC4" \
+"https://www.youtube.com/watch?v=v8mDPNqtFG8"
+
+
+
+yt-dlp -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --no-playlist \
+"https://www.youtube.com/watch?v=wtIYn-uWxSw" \
+"https://www.youtube.com/watch?v=MFqfrhnxhhw" \
+"https://www.youtube.com/watch?v=4doGuocc0wg"
+
+parallel -j 3 'yt-dlp -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --no-playlist "$1"' _ ::: \
+"https://www.youtube.com/watch?v=wtIYn-uWxSw" \
+"https://www.youtube.com/watch?v=MFqfrhnxhhw" \
+"https://www.youtube.com/watch?v=4doGuocc0wg"
