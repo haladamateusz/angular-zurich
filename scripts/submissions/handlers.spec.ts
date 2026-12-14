@@ -59,6 +59,7 @@ const editSnapshot = {
 };
 let handler: (req: Request) => Promise<Response>;
 let writes: { query: string; values: unknown[] }[];
+let turnstileSecret: string | undefined;
 let allowed: boolean;
 let foundProfile: (Omit<typeof profile, 'abstract'> & { abstract: string | null }) | null;
 let editable:
@@ -69,6 +70,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
   writes = [];
+  turnstileSecret = '1x0000000000000000000000000000000AA';
   allowed = true;
   foundProfile = { ...profile };
   editable = { ...editSnapshot };
@@ -101,7 +103,7 @@ beforeEach(() => {
           SUPABASE_URL: 'https://example.supabase.co',
           SUPABASE_SERVICE_ROLE_KEY: 'test',
           TALK_SUBMISSIONS_DB_URL: 'test',
-          TURNSTILE_SECRET_KEY: 'test',
+          TURNSTILE_SECRET_KEY: turnstileSecret,
         })[key],
     },
     serve: (fn: typeof handler) => {
@@ -257,7 +259,7 @@ it('preserves public speaker and photo validation', async () => {
   expect(writes).toHaveLength(0);
 });
 
-it('still requires CAPTCHA for a complete public proposal', async () => {
+async function publicProposal(captchaToken?: string) {
   const req = request(
     {
       speakerFirstName: 'Guest',
@@ -270,10 +272,50 @@ it('still requires CAPTCHA for a complete public proposal', async () => {
   const form = await req.formData();
   form.delete('organizerSpeakerSlug');
   form.set('speakerPicture', new File(['photo'], 'photo.png', { type: 'image/png' }));
-  const response = await submit(new Request(req.url, { method: 'POST', body: form }));
+  if (captchaToken) form.set('captchaToken', captchaToken);
+  return new Request(req.url, { method: 'POST', body: form });
+}
+
+it('still requires CAPTCHA for a complete public proposal', async () => {
+  const response = await submit(await publicProposal());
   expect(await response.json()).toEqual({ error: 'captcha_invalid' });
   expect(writes).toHaveLength(0);
 });
+
+it('rejects public proposals when the Turnstile secret is missing', async () => {
+  turnstileSecret = undefined;
+  const fetchMock = vi.fn<typeof fetch>();
+  vi.stubGlobal('fetch', fetchMock);
+
+  const response = await submit(await publicProposal('XXXX.DUMMY.TOKEN.XXXX'));
+
+  expect(response.status).toBe(400);
+  expect(await response.json()).toEqual({ error: 'captcha_invalid' });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(writes).toHaveLength(0);
+});
+
+it.each([true, false])(
+  'honors the Siteverify result (success: %s) for a test token',
+  async (success) => {
+    const token = 'XXXX.DUMMY.TOKEN.XXXX';
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ success }));
+    vi.stubGlobal('fetch', fetchMock);
+    mocks.upload.mockResolvedValue({ error: null });
+
+    const response = await submit(await publicProposal(token));
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+    );
+    const body = fetchMock.mock.calls[0][1]?.body as FormData;
+    expect(body.get('secret')).toBe(turnstileSecret);
+    expect(body.get('response')).toBe(token);
+    expect(response.status).toBe(success ? 201 : 400);
+    expect(writes).toHaveLength(success ? 1 : 0);
+  },
+);
 
 describe('organizer edits', () => {
   it.each([profile.abstract, ''])(

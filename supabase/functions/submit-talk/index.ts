@@ -348,11 +348,7 @@ async function verifyCaptchaToken(
 ): Promise<boolean> {
   const turnstileSecret = Deno.env.get('TURNSTILE_SECRET_KEY');
 
-  if (!turnstileSecret) {
-    return true;
-  }
-
-  if (!captchaToken) {
+  if (!turnstileSecret || !captchaToken) {
     return false;
   }
 
