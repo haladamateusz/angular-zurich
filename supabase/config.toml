@@ -389,8 +389,11 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+[edge_runtime.secrets]
+# Cloudflare's public always-pass test key for local Siteverify requests.
+TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+# Use the database container's hostname on the local Docker network.
+TALK_SUBMISSIONS_DB_URL = "postgresql://postgres:postgres@db:5432/postgres"
 
 [analytics]
 enabled = true

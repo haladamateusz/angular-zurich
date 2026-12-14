@@ -89,6 +89,14 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "local-submissions": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local-submissions.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "development"
@@ -101,6 +109,9 @@
             },
             "development": {
               "buildTarget": "angular-zurich:build:development"
+            },
+            "local-submissions": {
+              "buildTarget": "angular-zurich:build:development,local-submissions"
             }
           },
           "defaultConfiguration": "development",

@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "node --env-file-if-exists=.env.local node_modules/@angular/cli/bin/ng.js serve",
+    "start:submissions": "ng serve --configuration local-submissions",
     "build": "node ./scripts/sync-production-env.mjs && ng build --configuration production",
     "build:development": "ng build --configuration development",
     "watch": "ng build --watch --configuration development",

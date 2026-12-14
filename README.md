@@ -19,6 +19,19 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+### Local talk submissions
+
+Start the local Supabase Docker stack with `supabase start`, then run
+`npm run start:submissions` and open `http://localhost:4200/talk-submission`.
+This Angular configuration sends submissions to the local Edge Function at
+`127.0.0.1:54321`. The widget and Edge Function use Cloudflare's matching
+[always-pass test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
+The function still POSTs each token to Cloudflare Siteverify, so this flow requires
+internet access. For local runs, leave `TURNSTILE_SECRET_KEY` unset in any Edge
+Function dotenv file to use the test key in `supabase/config.toml`.
+If you restored a local database backup, bring its schema up to date before
+testing submission persistence.
+
 ## Unused code analysis
 
 Run [Knip](https://knip.dev/) to find unused files, dependencies, and exports:
