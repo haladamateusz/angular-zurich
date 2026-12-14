@@ -224,7 +224,9 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Angular Zürich');
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      'Angular Zürich Meetups – Meet. Learn. Ship Angular.',
+    );
 
     await TestBed.inject(Router).navigateByUrl(`/events/${DEFAULT_EVENT.slug}`);
     await fixture.whenStable();
