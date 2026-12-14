@@ -1,5 +1,7 @@
 :host {
   --chat-content-width: 64rem;
+  --chat-history-width: clamp(12rem, 20vw, 16rem);
+  --chat-history-gutter: calc(var(--chat-history-width) + var(--space-6) + var(--space-5));
 
   position: relative;
   overflow: hidden;
@@ -14,6 +16,8 @@
 }
 
 .archive-chat {
+  --chat-header-gap: var(--space-4);
+
   flex: 1;
   min-width: 0;
   display: flex;
@@ -22,17 +26,34 @@
   min-height: 0;
   max-width: var(--chat-content-width);
   margin-inline: auto;
-  padding: clamp(var(--space-3), 2vw, var(--space-6)) 1.25rem;
+  padding: clamp(var(--space-3), 2vw, var(--space-6)) var(--space-5);
   color: var(--foreground-primary);
+}
+
+@media (width >= 48rem) {
+  .archive-chat:has(app-chat-history, .archive-chat-history-placeholder) {
+    --chat-centered-width: clamp(
+      40rem,
+      100% - 2 * var(--chat-history-gutter),
+      var(--chat-content-width)
+    );
+
+    width: calc(100% - var(--chat-history-gutter));
+    max-width: var(--chat-centered-width);
+    margin-inline-start: max(
+      var(--chat-history-gutter),
+      calc((100% - var(--chat-centered-width)) / 2)
+    );
+  }
 }
 
 .archive-chat-header {
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-block-end: var(--chat-header-gap);
 }
 
 .archive-chat-body {
@@ -130,6 +151,10 @@
   justify-items: center;
   align-content: start;
   width: clamp(5rem, 15vw, 8rem);
+}
+
+.archive-chat-header-mascot .archive-chat-mascot {
+  width: 100%;
 }
 
 .archive-chat-mascot picture,
@@ -703,7 +728,7 @@ summary:focus-visible {
 }
 
 /* Match the drawer toolbar while access is checked, without shifting the welcome. */
-@media (width < 100rem) {
+@media (width < 48rem) {
   .archive-chat-history-placeholder {
     display: block;
     flex-basis: calc(2.75rem + 1px);

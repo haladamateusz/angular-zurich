@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import axe from 'axe-core';
 
-for (const width of [1920, 390]) {
+for (const width of [1920, 767, 390]) {
+  const mobile = width < 768;
   test(`virtual history keeps New chat separate and renders a bounded list at ${width}px`, async ({
     page,
   }) => {
@@ -66,11 +67,10 @@ for (const width of [1920, 390]) {
     });
     await page.goto('/chat');
     await expect(page.getByRole('textbox', { name: 'Your question' })).toBeVisible();
-    if (width < 1600) await page.getByRole('button', { name: 'History', exact: true }).click();
-    const history =
-      width < 1600
-        ? page.getByRole('dialog', { name: 'Your chats' })
-        : page.getByRole('complementary', { name: 'Chat history' });
+    if (mobile) await page.getByRole('button', { name: 'History', exact: true }).click();
+    const history = mobile
+      ? page.getByRole('dialog', { name: 'Your chats' })
+      : page.getByRole('complementary', { name: 'Chat history' });
     const viewport = history.getByRole('region', { name: 'Past conversations' });
     const newChat = history.getByRole('button', { name: 'New chat', exact: true });
     await expect(
@@ -123,7 +123,7 @@ for (const width of [1920, 390]) {
     await page.screenshot({ path: `tmp/chat-history-virtual-${width}.png` });
     await newChat.click();
     await expect(page).toHaveURL(/\/chat$/);
-    if (width < 1600) await expect(history).not.toBeVisible();
+    if (mobile) await expect(history).not.toBeVisible();
     expect(errors).toEqual([]);
   });
 }

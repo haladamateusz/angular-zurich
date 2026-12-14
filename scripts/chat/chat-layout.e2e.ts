@@ -177,7 +177,9 @@ for (const viewport of [
       channel.postMessage({ event: 'SIGNED_IN', session });
       channel.close();
     }, storageKey);
-    await expect(page.locator('nav')).toContainText('Refocused user');
+    await expect(page.locator('app-navbar').getByRole('navigation')).toContainText(
+      'Refocused user',
+    );
     await expect(transcript).toHaveAttribute('data-preserved', 'true');
     expect(await transcript.evaluate((element) => element.scrollTop)).toBeCloseTo(scroll, 0);
     expect(accessChecks).toBe(checksBefore);

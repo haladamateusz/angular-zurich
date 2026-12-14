@@ -6,8 +6,8 @@ import type { ChatThread, SavedMessage } from '../../src/app/core/models/chat-hi
 const userId = '11111111-1111-4111-8111-111111111111';
 const otherThread = '22222222-2222-4222-8222-222222222222';
 
-for (const width of [1920, 1440, 390]) {
-  const mobile = width < 1600;
+for (const width of [1920, 1440, 768, 390]) {
+  const mobile = width < 768;
   test(`saved conversations: refresh, resume, rename, delete and accessible ${mobile ? 'drawer' : 'sidebar'} at ${width}px`, async ({
     page,
   }) => {
@@ -181,10 +181,12 @@ for (const width of [1920, 1440, 390]) {
     await page.evaluate(() => document.fonts.ready);
     const placeholderBox = (await placeholder.boundingBox())!;
     const pageBox = (await page.locator('app-chat-page').boundingBox())!;
-    expect(placeholderBox.x + placeholderBox.width / 2).toBeCloseTo(
-      pageBox.x + pageBox.width / 2,
-      0,
-    );
+    if (width !== 768) {
+      expect(placeholderBox.x + placeholderBox.width / 2).toBeCloseTo(
+        pageBox.x + pageBox.width / 2,
+        0,
+      );
+    }
     releaseAccess();
     await expect(page.getByRole('textbox', { name: 'Your question' })).toBeVisible();
     expect(await page.locator('app-navbar nav > div').boundingBox()).toEqual(navbarBox);
@@ -198,16 +200,24 @@ for (const width of [1920, 1440, 390]) {
     );
     expect(welcomeBox.x).toBeCloseTo(placeholderBox.x, 0);
     expect(welcomeBox.y).toBeCloseTo(placeholderBox.y, 0);
+    const historyButton = page.getByRole('button', { name: 'History', exact: true });
+    const sidebar = page.getByRole('complementary', { name: 'Chat history' });
     if (!mobile) {
-      const sidebar = page.getByRole('complementary', { name: 'Chat history' });
+      await expect(historyButton).toBeHidden();
       const sidebarBox = (await sidebar.boundingBox())!;
       const chatBox = (await page.locator('.archive-chat').boundingBox())!;
       expect(sidebarBox.x).toBeGreaterThan(0);
       expect(sidebarBox.x + sidebarBox.width).toBeLessThan(chatBox.x);
+      expect(chatBox.x + chatBox.width).toBeLessThanOrEqual(pageBox.x + pageBox.width);
       const conversationBox = (await page.locator('.archive-chat-surface').boundingBox())!;
       expect(sidebarBox.y).toBeCloseTo(conversationBox.y, 0);
+      const headerBox = (await page.locator('.archive-chat-header').boundingBox())!;
+      const newChat = sidebar.getByRole('button', { name: 'New chat', exact: true });
+      const buttonBox = (await newChat.boundingBox())!;
+      expect(buttonBox.y + buttonBox.height).toBeCloseTo(headerBox.y + headerBox.height, 0);
     } else {
-      await page.getByRole('button', { name: 'History', exact: true }).click();
+      await expect(sidebar).toBeHidden();
+      await historyButton.click();
       await expect(page.getByRole('dialog', { name: 'Your chats' })).toBeVisible();
       expect(await welcome.boundingBox()).toEqual(welcomeBox);
       await page.keyboard.press('Escape');
@@ -221,6 +231,12 @@ for (const width of [1920, 1440, 390]) {
     await expect(page).toHaveURL(/\/chat\/[0-9a-f-]{36}$/);
     const savedUrl = page.url();
     await expect(page.getByText('Saved answer 1:', { exact: false })).toBeVisible();
+    const description = page.getByText('Find the talk, the speaker, or the idea you remember.');
+    const mascot = page.locator('.archive-chat-header-mascot img');
+    await expect(mascot).toBeVisible();
+    const descriptionBox = (await description.boundingBox())!;
+    const mascotBox = (await mascot.boundingBox())!;
+    expect(mascotBox.y + mascotBox.height).toBeCloseTo(descriptionBox.y + descriptionBox.height, 0);
     await page.reload();
     await expect(page.getByText('Saved answer 1:', { exact: false })).toBeVisible();
     expect(runs).toBe(1);

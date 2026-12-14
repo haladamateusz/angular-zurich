@@ -36,7 +36,7 @@ A visitor opens the upcoming event, verifies the essential details, and continue
 
 - **2026-11-21** — Keep “+ New chat” as a full-width standalone button above the virtualized past-conversations area. Align this history block with the conversation area below the Chräungie header. Scrolling history must keep the action accessible and must not move the centered chat. Omit the privacy/retention note and desktop expand/collapse control.
 
-- **2026-11-21** — Center Chräungie and the chat reading column on the whole page. Place history independently in the adjacent left gutter, with no full-height rail; folding it must not recenter the chat. Use a drawer below 100rem so history does not crowd the conversation. This supersedes reserving a sidebar column inside the chat layout.
+- **2026-12-04** — Use a history drawer below 48rem and keep the sidebar visible on tablets and desktops. Place the sidebar in the left gutter and keep the reading column centered when there is room. Reserve space beside the chat on narrower layouts.
 
 - **2026-11-21** — Reserve the drawer toolbar during chat loading on narrower screens and match the welcome placeholder to the actual heading dimensions. _Why:_ replacing the placeholder with Chräungie must not shift the welcome layout.
 

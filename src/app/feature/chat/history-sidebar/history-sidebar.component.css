@@ -1,10 +1,10 @@
 :host {
-  /* History lives in the gutter; it never participates in chat centering. */
+  /* The chat page reserves space for history in its left gutter. */
   position: absolute;
   inset-block-start: 0;
-  inset-inline-end: calc(100% + var(--space-6) + 1.25rem);
+  inset-inline-end: calc(100% + var(--space-6) + var(--space-5));
   display: flex;
-  width: 16rem;
+  width: var(--chat-history-width);
   height: min(32rem, 100%);
   min-height: 0;
 }
@@ -12,14 +12,16 @@
 .history-desktop {
   display: flex;
   flex-direction: column;
-  width: 16rem;
+  width: 100%;
   min-height: 0;
 }
 
 .history-toolbar {
+  /* End at the header edge, above the gap before the chat body. */
+  position: absolute;
+  inset-block-end: calc(100% + var(--chat-header-gap));
+  inset-inline: 0;
   display: flex;
-  align-items: center;
-  flex: none;
 }
 
 .history-toolbar .history-new {
@@ -259,7 +261,7 @@ h2 {
   margin-top: var(--space-5);
 }
 
-@media (width < 100rem) {
+@media (width < 48rem) {
   :host {
     display: contents;
   }
